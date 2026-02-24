@@ -1,3 +1,39 @@
+export type Permission = 'read' | 'write' | 'delete' | 'admin';
+
+export interface ModulePermissions {
+  dashboard: Permission[];
+  products: Permission[];
+  stock: Permission[];
+  sales: Permission[];
+  budgets: Permission[];
+  customers: Permission[];
+  promotions: Permission[];
+  payments: Permission[];
+  platforms: Permission[];
+  analytics: Permission[];
+  users: Permission[];
+  audit: Permission[];
+}
+
+export interface UserRole {
+  id: string;
+  name: string; // Admin, Vendedor, Estoquista
+  permissions: ModulePermissions;
+  createdAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  userId: string;
+  userName: string;
+  action: string; // Criou, Editou, Excluiu
+  module: keyof ModulePermissions;
+  targetId: string;
+  targetName: string;
+  details: string;
+  createdAt: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -5,6 +41,7 @@ export interface User {
   password: string;
   phone?: string;
   avatar?: string;
+  roleId: string; // Referência ao UserRole
   createdAt: string;
   updatedAt: string;
 }

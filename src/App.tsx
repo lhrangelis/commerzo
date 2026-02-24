@@ -19,10 +19,11 @@ import { Analytics } from './components/Analytics';
 import { Promotions } from './components/Promotions';
 import { Customers } from './components/Customers';
 import { ProfileSettings } from './components/ProfileSettings';
+import { UserManagement } from './components/UserManagement';
 
 
 function MainApp() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, hasPermission } = useAuth();
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showLanding, setShowLanding] = useState(true);
@@ -46,6 +47,28 @@ function MainApp() {
   }
 
   const renderPage = () => {
+    // Permission check for pages
+    const checkPermission = (page: string) => {
+      if (page === 'dashboard') return true;
+      if (page === 'profile') return true;
+      if (page === 'users' && !hasPermission('users', 'read')) return false;
+      // You can add more specific checks here
+      return true;
+    };
+
+    if (!checkPermission(currentPage)) {
+      return (
+        <div className="flex flex-col items-center justify-center h-full text-center">
+          <div className="bg-red-50 dark:bg-red-900/20 p-8 rounded-2xl border border-red-100 dark:border-red-800">
+            <svg className="w-16 h-16 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            <h2 className="text-xl font-bold text-gray-800 dark:text-white">Acesso Negado</h2>
+            <p className="text-gray-500 dark:text-gray-400 mt-2">Você não tem permissão para acessar esta funcionalidade.</p>
+            <button onClick={() => setCurrentPage('dashboard')} className="mt-6 px-6 py-2 bg-indigo-600 text-white rounded-xl font-medium">Voltar ao Painel</button>
+          </div>
+        </div>
+      );
+    }
+
     switch (currentPage) {
       case 'dashboard':
         return <Dashboard />;
@@ -71,6 +94,8 @@ function MainApp() {
         return <Analytics />;
       case 'profile':
         return <ProfileSettings />;
+      case 'users':
+        return <UserManagement />;
       default:
         return <Dashboard />;
     }

@@ -19,10 +19,12 @@ const menuItems = [
   { id: 'promotions', label: 'Promoções', icon: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z' },
   { id: 'payments', label: 'Pagamentos', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
   { id: 'platforms', label: 'Plataformas', icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9' },
+  { id: 'users', label: 'Usuários & Permissões', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
 ];
 
 export function Sidebar({ currentPage, onPageChange }: SidebarProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission, roles } = useAuth();
+  const userRole = roles.find(r => r.id === user?.roleId);
   const { isDark, toggleTheme } = useTheme();
 
   return (
@@ -50,25 +52,31 @@ export function Sidebar({ currentPage, onPageChange }: SidebarProps) {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 overflow-y-auto">
         <p className="text-indigo-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider px-3 mb-2">Menu</p>
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => onPageChange(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 transition-all duration-150 ${
-              currentPage === item.id
-                ? 'bg-white/20 text-white shadow-lg shadow-black/10'
-                : 'text-indigo-300 dark:text-gray-400 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
-            </svg>
-            <span className="text-sm font-medium">{item.label}</span>
-            {currentPage === item.id && (
-              <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white" />
-            )}
-          </button>
-        ))}
+        {menuItems.map((item) => {
+          // Check for menu visibility based on permission
+          if (item.id === 'users' && !hasPermission('users', 'read')) return null;
+          if (item.id === 'analytics' && !hasPermission('analytics', 'read')) return null;
+          
+          return (
+            <button
+              key={item.id}
+              onClick={() => onPageChange(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 transition-all duration-150 ${
+                currentPage === item.id
+                  ? 'bg-white/20 text-white shadow-lg shadow-black/10'
+                  : 'text-indigo-300 dark:text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
+              </svg>
+              <span className="text-sm font-medium">{item.label}</span>
+              {currentPage === item.id && (
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white" />
+              )}
+            </button>
+          );
+        })}
       </nav>
 
       {/* Theme Toggle + User Footer */}
@@ -101,14 +109,14 @@ export function Sidebar({ currentPage, onPageChange }: SidebarProps) {
         {/* User Info */}
         <button 
           onClick={() => onPageChange('profile')}
-          className="w-full flex items-center gap-3 mb-3 p-2 rounded-xl hover:bg-white/10 transition"
+          className="w-full flex items-center gap-3 mb-1 p-2 rounded-xl hover:bg-white/10 transition"
         >
           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-pink-500 to-orange-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
             {user?.name.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0 text-left">
             <p className="text-white text-sm font-medium truncate">{user?.name}</p>
-            <p className="text-indigo-300 dark:text-gray-400 text-xs truncate">{user?.email}</p>
+            <p className="text-indigo-300 dark:text-gray-400 text-xs truncate">{userRole?.name || 'Usuário'}</p>
           </div>
           <svg className="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
